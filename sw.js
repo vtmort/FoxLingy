@@ -1,7 +1,7 @@
 // FoxLingy service worker.
 // ВАЖНО: при каждом новом патче меняй номер версии ниже (например, 1.3 -> 1.3.1),
 // иначе у Мэй останется старая версия.
-const VER = 'foxlingy-1.3.1';
+const VER = 'foxlingy-1.3.2';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 

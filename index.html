@@ -119,6 +119,13 @@ textarea{height:96px;resize:none;background:var(--sg);border-radius:14px;padding
 .cr input{color:#39ff7a;border-bottom:1px solid #39ff7a;margin-bottom:6px}
 .cr .pb{background:#39ff7a;color:#0b0f0b;text-shadow:none;border-radius:6px;font-family:inherit}
 .sh.cr{color:#14a34a}
+.bl{width:42px;height:48px;border-radius:14px;font-size:26px;font-weight:800;border:2px solid var(--ln);background:var(--gl);color:inherit;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;padding:0}
+.bw .bl{background:var(--a2);color:var(--ac);border-color:transparent;font-size:28px}
+.bl.used{opacity:.25;border-style:dashed}
+.tr{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px 6px;height:108px;margin-bottom:8px}
+.pr .o.dn{pointer-events:auto}.pr .o.lc{pointer-events:none}
+.ir{position:relative}.ir textarea{flex:1;min-height:44px;resize:none;font:inherit;color:inherit;background:transparent;border:0;outline:0}
+.ir span{word-break:break-word;white-space:pre-wrap}.dg{touch-action:none;cursor:grab}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F2E7DB">
@@ -137,7 +144,9 @@ const sh=a=>[...a].sort(()=>Math.random()-.5),rnd=a=>a[Math.random()*a.length|0]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const br=s=>/\s/.test(s)?s:'['+s+']';
 const SK='fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
-const IC={
+const IC={paw:`<path d="M12 11c-3 0-5.500 2.500-5.500 5 0 2 1.700 3 3.200 3 1 0 1.500-.4 2.300-.4s1.300.4 2.300.4c1.500 0 3.200-1 3.200-3 0-2.500-2.500-5-5.500-5z"/><circle cx="6" cy="9.500" r="2"/><circle cx="9.500" cy="5.500" r="2"/><circle cx="14.500" cy="5.500" r="2"/><circle cx="18" cy="9.500" r="2"/>`,
+grip:`<circle cx="9" cy="6" r="1.800"/><circle cx="15" cy="6" r="1.800"/><circle cx="9" cy="12" r="1.800"/><circle cx="15" cy="12" r="1.800"/><circle cx="9" cy="18" r="1.800"/><circle cx="15" cy="18" r="1.800"/>`,
+edit:`<path d="M3 17.250V21h3.750L17.810 9.940l-3.750-3.750L3 17.250zM20.710 7.040a1 1 0 000-1.410l-2.340-2.340a1 1 0 00-1.410 0l-1.830 1.830 3.750 3.750 1.830-1.830z"/>`,
 route:`<circle cx="5" cy="19" r="2.6"/><circle cx="19" cy="5" r="2.6"/><path d="M8 19h5a3.5 3.5 0 000-7h-2a3.5 3.5 0 010-7h5" ${SK}/>`,
 pad:`<path fill-rule="evenodd" d="M7.5 6h9A5.5 5.5 0 0122 11.5v1.2a4 4 0 01-7.1 2.5l-.5-.7H9.6l-.5.7A4 4 0 012 12.7v-1.2A5.500 5.500 0 017.5 6zM7 9.500V11H5.500v1.500H7V14h1.500v-1.500H10V11H8.500V9.500zM16 10a1 1 0 100 2 1 1 0 000-2zm2.500 2.500a1 1 0 100 2 1 1 0 000-2z"/>`,
 book:`<path d="M6 3h12a2 2 0 012 2v12H8a2 2 0 00-2 2V3z"/><path d="M6 19.500A2 2 0 018 18h12v3H8a2 2 0 01-2-1.500z"/>`,
@@ -166,14 +175,14 @@ play:`<path d="M7 4l13 8-13 8z"/>`,
 save:`<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" ${SK}/>`
 };
 const ic=(n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC[n]}</svg>`;
-let S={theme:'auto',fox:'',kisses:0,streak:0,last:'',done:{},cards:{},ideas:[],del:[],pts:{},rw:{},letters:[]};
+let S={theme:'auto',fox:'',kisses:0,paws:0,snd:1,streak:0,last:'',done:{},cards:{},ideas:[],del:[],pts:{},rw:{},letters:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('fl1')||'{}'))}catch(e){}
 if(!Array.isArray(S.del))S.del=[];if(!S.pts)S.pts={};if(!S.rw)S.rw={};if(!Array.isArray(S.letters))S.letters=[];if(S.sb===undefined)S.sb=1;if(!S.ac)S.ac='fox';if(S.theme!='light'&&S.theme!='dark')S.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
 const save=()=>{try{localStorage.setItem('fl1',JSON.stringify(S))}catch(e){}};
 const NM=['Hunny','Cutie','Bagel','Princess','Darling','Softie','Sugar','Plushie'],NT=['Silly','Shilly','Puppy','Plumpy','Aşkıııım','Yavruuum'];
 const FX={m:{ok:['Yes, {n}! So proud of you 💛','Perfect, {n}! 잘했어!','You did it, {n}!'],no:['It’s okay, {n}, we learn from this 🌸','So close, {n}! Let’s look together.'],win:['You passed, {n}! 💋','Amazing, {n}! 정말 잘했어!'],lose:['So close, {n}! One more go 💛']},
 t:{ok:['Not bad, {n}… okay, genius.','Tamam, doğruydu {n} 😏','Hmph. Correct. Don’t get cocky, {n}.'],no:['Really, {n}? 😏 Look closer.','Yanlış, {n}~ but I’ll explain.'],win:['Fine, you passed. I love you more, {n}.','Okay okay, you’re good, {n} 😏'],lose:['Not yet, {n}. Again? 😏']}};
-const nick=()=>rnd(S.fox=='t'?NT:NM),say=k=>rnd(FX[S.fox||'m'][k]).replace('{n}',nick());
+const nick=()=>rnd(S.fox=='t'?NT:NM),say=k=>(k=='ok'||k=='no')&&snd(k)||rnd(FX[S.fox||'m'][k]).replace('{n}',nick());
 const fx=(v,m,c='fx')=>{const lv=S.ac=='love',o=v=='t'?'#E8731A':'#F5A04A',st='stroke="#3B2F2F" stroke-width="2.5" fill="none" stroke-linecap="round"';
 const e=m=='sad'?`<circle cx="38" cy="52" r="3" fill="#3B2F2F"/><circle cx="62" cy="52" r="3" fill="#3B2F2F"/>`:v=='t'?`<circle cx="38" cy="52" r="3" fill="#3B2F2F"/><path d="M57 53q5-5 10 0M56 44l12-3" ${st}/>`:`<path d="M33 53q5-6 10 0M57 53q5-6 10 0" ${st}/>`;
 const mo=m=='sad'?'M44 77q6-5 12 0':v=='t'?'M43 73q8 5 14-2':'M43 72q7 7 14 0';
@@ -196,29 +205,29 @@ const day=d=>d.toISOString().slice(0,10);
 function tick(){const a=day(new Date()),y=day(new Date(Date.now()-864e5));if(S.last!=a){S.streak=S.last==y?S.streak+1:1;S.last=a}}
 const speak=x=>{try{const u=new SpeechSynthesisUtterance(x);u.lang='ru-RU';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 const TABS=[['path','Path','route'],['arcade','Arcade','pad'],['learn','Knowledge','book'],['log','Change Log','list'],['me','Settings','sliders']];
-const GD={sprint:['bolt','Letter Sprint','10 quick questions','Ten quick questions about the letters you know. Every round earns kisses.'],cards:['cards','Word Cards','Words from your letters','Flip through words that start with your letters and mark the ones you know.']};
-const DI=['Cyrillic rules: Г as g, k, v, kh','Kiss shop and cosmetics','Revive a lost streak','Dialogues, idioms and slang','Own drawings and recordings'];
+const GD={sprint:['bolt','Letter Sprint','10 quick questions','Ten quick questions about the letters you know. Every round earns paws.'],cards:['cards','Word Cards','Words from your letters','Flip through words that start with your letters and mark the ones you know.']};
+const DI=[];
 const LB={a:'Added',c:'Changed',f:'Fixed',r:'Removed'};
-const LOG=[{v:'1.3',l:[['a','install on your phone with the fox icon, works offline'],['a','Confirm button for answers and built words'],['a','letters fly into the word field and back when tapped'],['a','smoother animations for answers, progress and moving between tasks'],['c','a chosen answer is highlighted until you confirm it']]},{v:'1.2',l:[['a','Section 1 theory and a short theory card in every block'],['a','points and a progress bar in each block; a full bar opens the next block'],['a','the boss Забывашка takes damage with every correct answer'],['a','new task: Build The Word'],['a','letters from Mort as rewards, saved in Knowledge'],['c','blocks regrouped: new letters first, old ones return as review'],['c','lessons are longer'],['c','transcriptions updated: [u], [i], [ı], [sch]'],['c','theory no longer claims exactly one sound per letter'],['r','the 85% passing rule']]},{v:'1.1.3',l:[['a','bow and pink blush for the foxes in the Love accent'],['c','kisses currency is now a lip print instead of a heart'],['f','performance drops: blur is used only on the bottom menu'],['r','collapsing large titles, to be redone later']]},{v:'1.1.2',l:[['a','accent color choice: Fox or Love (pink)'],['a','slowly drifting glow in the background'],['a','large titles that fold into a blurred header while scrolling'],['c','selected buttons in the dark theme use white text with a soft dark shadow'],['c','Settings are split into Appearance and Your Fox'],['c','Removed now goes last in the Change Log'],['f','Backup Code arrow shifting sideways when opened'],['f','stray glow in the lesson card on PC']]},{v:'1.1.1',l:[['a','custom thin scrollbar with a switch in Settings'],['c','light theme background is deeper and stays the same on wide screens'],['c','glass surfaces are crisper and less blurry'],['c','labels on the accent color are dark instead of white'],['f','interface jitter when switching tabs on PC'],['f','percentage shifting to the right in the lesson list'],['r','Auto option in theme choice']]},{v:'1.1',l:[
+const LOG=[{v:'1.3',l:[['a','install on your phone with the fox icon, works offline'],['a','Confirm button for answers and built words'],['a','letters fly into the word field and back when tapped'],['a','smoother animations for answers, progress and moving between tasks'],['a','Paws: a new currency for the arcade'],['a','sounds for right and wrong answers and finished lessons, with a switch in Settings'],['a','Confirm and Undo in matching pairs, you can pick a sound first'],['a','drag letters with your finger, even to the start of a word, plus a few extra decoy letters'],['a','edit and drag your ideas'],['c','a chosen answer is highlighted until you confirm it'],['c','kisses now come only from the path, the arcade gives paws'],['c','ideas can be 400 characters long'],['c','letter tiles are one small size and shift smoothly'],['r','ideas that were there at the start']]},{v:'1.2',l:[['a','Section 1 theory and a short theory card in every block'],['a','points and a progress bar in each block; a full bar opens the next block'],['a','the boss Забывашка takes damage with every correct answer'],['a','new task: Build The Word'],['a','letters from Mort as rewards, saved in Knowledge'],['c','blocks regrouped: new letters first, old ones return as review'],['c','lessons are longer'],['c','transcriptions updated: [u], [i], [ı], [sch]'],['c','theory no longer claims exactly one sound per letter'],['r','the 85% passing rule']]},{v:'1.1.3',l:[['a','bow and pink blush for the foxes in the Love accent'],['c','kisses currency is now a lip print instead of a heart'],['f','performance drops: blur is used only on the bottom menu'],['r','collapsing large titles, to be redone later']]},{v:'1.1.2',l:[['a','accent color choice: Fox or Love (pink)'],['a','slowly drifting glow in the background'],['a','large titles that fold into a blurred header while scrolling'],['c','selected buttons in the dark theme use white text with a soft dark shadow'],['c','Settings are split into Appearance and Your Fox'],['c','Removed now goes last in the Change Log'],['f','Backup Code arrow shifting sideways when opened'],['f','stray glow in the lesson card on PC']]},{v:'1.1.1',l:[['a','custom thin scrollbar with a switch in Settings'],['c','light theme background is deeper and stays the same on wide screens'],['c','glass surfaces are crisper and less blurry'],['c','labels on the accent color are dark instead of white'],['f','interface jitter when switching tabs on PC'],['f','percentage shifting to the right in the lesson list'],['r','Auto option in theme choice']]},{v:'1.1',l:[
 ['a','sliding pill indicators in the menu and switches'],['a','liquid glass panels and grouped lists'],['a','vector icons on every button and mode'],['a','thread lines between matched pairs'],['a','sounds shown in square brackets, like [k]'],['a','confirmation cards before arcade modes'],['a','deleting items in the ideas list'],['a','Change Log as a separate tab'],
 ['c','interface is English only for now; Russian words stay in Russian'],['c','theory cards are always shown, the switch is removed'],['c','Word Cards buttons are now Got It and Back'],['c','Letter Sprint results have one button and a kinder message'],['c','backup code stays hidden until opened and folds only vertically'],['c','tapping no longer triggers animations'],
 ['f','Skip on the lesson card started the lesson'],['f','two Back buttons after a Letter Sprint'],['f','Got It and Again did the same thing']]},
 {v:'1.0',l:[['a','the first Cyrillic block: 5 levels and a boss fight'],['a','two foxes: Mortie and Morteaser'],['a','Letter Sprint and Word Cards'],['a','kisses and a daily streak'],['a','light and dark themes and 3 interface languages'],['a','progress backup']]}];
-let V='path',R=null,C=null,G=null,W=0,BK=0,TP=null;
+let EI=-1,V='path',R=null,C=null,G=null,W=0,BK=0,TP=null;
 function theme(){const r=document.documentElement;r.dataset.theme=S.theme=='dark'?'dark':'light';r.dataset.accent=S.ac=='love'?'love':'fox'}
 N.innerHTML=`<b class="pl"></b>`+TABS.map(([k,l,i])=>`<button data-a="tab" data-v="${k}">${ic(i,22)}<span>${l}</span></button>`).join('');
 function startL(i){const L=LS[i],nw=[...L.s],ol=L.boss?[]:[...LS.slice(0,i).map(x=>x.s).join('')],av=L.boss?nw:[...nw,...ol],
 ls=L.boss?sh(nw).slice(0,12):[...sh(nw).slice(0,6),...sh(ol).slice(0,Math.max(0,8-Math.min(6,nw.length)))],
 T=ls.map((l,k)=>({t:k%2&&byL(l).w[0].toUpperCase()==l?'listen':'pick',l}));
 if(ls.length>3)T.splice(4,0,{t:'pairs',ls:sh(ls).slice(0,4)});
-sh(D.filter(d=>d.w.length>2&&d.w.length<7&&[...d.w].every(c=>av.includes(c.toUpperCase()))&&[...d.w].some(c=>nw.includes(c.toUpperCase())))).slice(0,3).forEach((d,k)=>T.splice([2,7,T.length][k],0,{t:'build',w:d.w,m:d.m}));
+sh(D.filter(d=>d.w.length>2&&d.w.length<7&&[...d.w].every(c=>av.includes(c.toUpperCase()))&&[...d.w].some(c=>nw.includes(c.toUpperCase())))).slice(0,3).forEach((d,k)=>T.splice([2,7,T.length][k],0,{t:'build',w:d.w,m:d.m,ex:sh(av.filter(c=>![...d.w.toUpperCase()].includes(c))).slice(0,2).map(c=>c.toLowerCase())}));
 R={i,T,k:0,miss:0,cn:0,n:T.length,bad:{},ph:'t',fb:null,boss:L.boss?1:0,pi:0};render(1)}
 function startS(){const T=sh(known()).slice(0,10).map(l=>({t:'pick',l}));R={S:1,T,k:0,miss:0,cn:0,n:T.length,bad:{},ph:'q',fb:null};render(1)}
 function prep(x){if(x.o||x.r||x.tl)return;const O=D.filter(d=>d.l!=x.l);
 if(x.t=='pick')x.o=sh([byL(x.l).s,...sh(O).slice(0,3).map(d=>d.s)]);
 else if(x.t=='listen')x.o=sh([x.l,...sh(O).slice(0,3).map(d=>d.l)]);
-else if(x.t=='build'){x.tl=sh([...x.w]);x.c=[]}
-else{x.r=sh(x.ls.map(l=>byL(l).s));x.dn=[];x.sel=''}}
+else if(x.t=='build'){x.tl=sh([...x.w,...(x.ex||[]).slice(0,x.w.length>4?2:1)]);x.c=[]}
+else{x.r=sh(x.ls.map(l=>byL(l).s));x.lk=[];x.ok=[];x.sel=null}}
 function ans(v){const x=R.T[R.k];if(R.fb)return;const d=byL(x.l),ok=v==(x.t=='pick'?d.s:x.l);R.ch=v;
 if(ok&&!R.bad[x.l]&&!x.rq)R.cn++;
 if(!ok&&!R.bad[x.l]){R.bad[x.l]=1;R.miss++}
@@ -228,28 +237,29 @@ function nxt(){R.k++;R.fb=null;R.msg='';if(R.k>=R.T.length)return fin();const x=
 function fin(){R.p=Math.round(R.cn/R.n*100);R.ph='e';R.gain=0;R.rw=[];
 if(R.S)R.gain=Math.floor(R.cn/2);else{const i=R.i,L=LS[i];R.o=S.pts[i]||0;S.pts[i]=R.o+R.cn;R.nw=S.pts[i];
 L.rw.forEach(([f,k,id],j)=>{const key=i+'_'+j;if(!S.rw[key]&&S.pts[i]>=f*L.g){S.rw[key]=1;R.gain+=k;if(id){S.letters.push(id);R.rw.push(id)}}})}
-S.kisses+=R.gain;tick();save();render(1);if(R.S||R.gain)confetti()}
-function confetti(){let h='';for(let i=0;i<18;i++)h+=`<i class="cf" style="left:${Math.random()*95}%;animation-delay:${Math.random()}s;color:${rnd(['#F5A04A','#EF6F93','#7BC8A4','#C9A6F0'])}">${ic('lips',20)}</i>`;const d=document.createElement('div');d.innerHTML=h;document.body.append(d);setTimeout(()=>d.remove(),3600)}
-function pair(k,v){const x=R.T[R.k];if(R.fb)return;x.nw=0;
-if(k=='l'){x.sel=v;R.msg=''}else if(x.sel){if(byL(x.sel).s==v){x.dn.push(x.sel);x.nw=1;R.msg='';if(x.dn.length==4){R.fb={ok:1,tx:say('ok')};if(!R.bad.p)R.cn++}}else{if(!R.bad.p){R.bad.p=1;R.miss++}R.msg=say('no')}x.sel=''}render()}
+if(R.S)S.paws=(S.paws||0)+R.gain;else S.kisses+=R.gain;snd(R.p>=60?'win':'no');tick();save();render(1);if(R.S||R.gain)confetti(R.S?'paw':'lips')}
+function confetti(n='lips'){let h='';for(let i=0;i<18;i++)h+=`<i class="cf" style="left:${Math.random()*95}%;animation-delay:${Math.random()}s;color:${rnd(['#F5A04A','#EF6F93','#7BC8A4','#C9A6F0'])}">${ic(n,20)}</i>`;const d=document.createElement('div');d.innerHTML=h;document.body.append(d);setTimeout(()=>d.remove(),3600)}
+function pair(k,v){const x=R.T[R.k];if(R.fb)return;x.nw=0;R.msg='';const i=x.lk.findIndex(p=>p[k=='l'?0:1]==v);
+if(i>-1){if(!x.ok.includes(x.lk[i][0]))x.lk.splice(i,1);x.sel=null;return render()}
+if(x.sel&&x.sel[0]!=k){x.lk.push(k=='l'?[v,x.sel[1]]:[x.sel[1],v]);x.nw=1;x.sel=null}else x.sel=[k,v];render()}
+let AC;function snd(k){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();const n=k=='ok'?[[587,0],[880,.09]]:k=='no'?[[311,0],[233,.15]]:[[523,0],[659,.1],[784,.2],[1047,.3]];n.forEach(([f,t])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=k=='no'?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);const a=AC.currentTime+t;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.16,a+.02);g.gain.exponentialRampToValueAtTime(.0001,a+.24);o.start(a);o.stop(a+.26)})}catch(e){}}
 const TC=['#F28C28','#5CC08F','#7FAEF0','#B58CE8'];
 function taskH(){const x=R.T[R.k];prep(x);const d=byL(x.l||''),f=R.fb;let h='';
 const op=(vals,key,fm=v=>v)=>`<div class="opts">${vals.map(v=>`<button class="o ${f&&v==key?'ok':f&&v==R.ch?'no':!f&&x.sel==v?'sl':''}" ${f?'disabled':''} data-a="opt" data-v="${v}">${fm(v)}</button>`).join('')}</div>`;
 if(x.t=='pick')h=`<div class="big">${x.l}</div><p class="q">Which Sound Does It Make?</p>`+op(x.o,d.s,br);
 else if(x.t=='listen')h=`<button class="spk" data-a="speak" data-v="${d.w}">${ic('speaker',40)}</button><p class="q">Which Letter Does The Word Start With?</p>`+op(x.o,x.l);
-else if(x.t=='build')h=`<button class="spk" data-a="speak" data-v="${x.w}">${ic('speaker',40)}</button><p class="q">Build The Word: ${x.m}</p><div class="bw">${x.c.map(i=>`<button class="bl" ${f?'disabled':''} data-a="bf" data-v="${i}" data-f="f${i}">${x.tl[i]}</button>`).join('')}</div><div class="opts t3">${x.tl.map((c,i)=>`<button class="o ${x.c.includes(i)?'used':''}" ${x.c.includes(i)||f?'disabled':''} data-a="bt" data-v="${i}" data-f="t${i}">${c}</button>`).join('')}</div><button class="pb g" data-a="bu" ${f?'disabled':''}>Undo</button>`;
-else{const th=x.dn.map((l,n)=>{const a=x.ls.indexOf(l)*56+24,b=x.r.indexOf(byL(l).s)*56+24;return `<path class="${x.nw&&n==x.dn.length-1?'nw':''}" d="M0 ${a}C50 ${a} 50 ${b} 100 ${b}" stroke="${TC[n]}"/>`}).join('');
-const Lf=x.ls.map(l=>{const n=x.dn.indexOf(l);return `<button class="o ${n>-1?'dn':''} ${x.sel==l?'sl':''}" ${n>-1?`style="--tc:${TC[n]}"`:''} data-a="pl" data-v="${l}">${l}</button>`}).join('');
-const Rt=x.r.map(s=>{const n=x.dn.findIndex(l=>byL(l).s==s);return `<button class="o ${n>-1?'dn':''}" ${n>-1?`style="--tc:${TC[n]}"`:''} data-a="pr" data-v="${s}">${br(s)}</button>`}).join('');
-h=`<p class="q">Match The Pairs</p><div class="pr"><div>${Lf}</div><svg viewBox="0 0 100 216" preserveAspectRatio="none">${th}</svg><div>${Rt}</div></div>`}
+else if(x.t=='build')h=`<button class="spk" data-a="speak" data-v="${x.w}">${ic('speaker',40)}</button><p class="q">Build The Word: ${x.m}</p><div class="bw">${x.c.map(i=>`<button class="bl" ${f?'disabled':''} data-i="${i}" data-f="f${i}">${x.tl[i]}</button>`).join('')}</div><div class="tr">${x.tl.map((c,i)=>`<button class="bl ${x.c.includes(i)?'used':''}" ${x.c.includes(i)||f?'disabled':''} data-i="${i}" data-f="t${i}">${c}</button>`).join('')}</div><button class="pb g" data-a="bu" ${f||!x.c.length?'disabled':''}>Undo</button>`;
+else{const lk=x.lk,th=lk.map((p,n)=>{const a=x.ls.indexOf(p[0])*56+24,b=x.r.indexOf(p[1])*56+24;return `<path class="${x.nw&&n==lk.length-1?'nw':''}" d="M0 ${a}C50 ${a} 50 ${b} 100 ${b}" stroke="${TC[n]}"/>`}).join('');
+const bt=(k,v,t)=>{const n=lk.findIndex(p=>p[k=='l'?0:1]==v),lc=n>-1&&x.ok.includes(lk[n][0]);return `<button class="o ${n>-1?'dn':''} ${lc?'lc':''} ${x.sel&&x.sel[0]==k&&x.sel[1]==v?'sl':''}" ${n>-1?`style="--tc:${TC[n]}"`:''} data-a="${k=='l'?'pl':'pr'}" data-v="${v}">${t}</button>`};
+h=`<p class="q">Match The Pairs</p><div class="pr"><div>${x.ls.map(l=>bt('l',l,l)).join('')}</div><svg viewBox="0 0 100 216" preserveAspectRatio="none">${th}</svg><div>${x.r.map(r=>bt('r',r,br(r))).join('')}</div></div><button class="pb g" data-a="pu" ${lk.length>x.ok.length?'':'disabled'}>Undo</button>`}
 const m=f?f.tx:(R.msg||'');
-return (R.boss?bossH():`<div class="bar"><b data-w="${R.k/R.T.length*100}" style="width:${R.k/R.T.length*100}%"></b></div>`)+`<div class="gl card">${h}</div><div class="say">${fx(S.fox,f&&!f.ok?'sad':'happy',f&&f.ok?'fx hop':'fx')}${m?`<div class="bub">${m}</div>`:'<span></span>'}</div>${f?`<button class="pb" data-a="next">Next</button>`:x.t=='pairs'?'':`<button class="pb" id="cf" data-a="conf" ${(x.t=='build'?x.c.length==x.w.length:x.sel)?'':'disabled'}>Confirm</button>`}`}
+return (R.boss?bossH():`<div class="bar"><b data-w="${R.k/R.T.length*100}" style="width:${R.k/R.T.length*100}%"></b></div>`)+`<div class="gl card">${h}</div><div class="say">${fx(S.fox,f&&!f.ok?'sad':'happy',f&&f.ok?'fx hop':'fx')}${m?`<div class="bub">${m}</div>`:'<span></span>'}</div>${f?`<button class="pb" data-a="next">Next</button>`:`<button class="pb" id="cf" data-a="conf" ${(x.t=='build'?x.c.length:x.t=='pairs'?x.lk.length==4:x.sel)?'':'disabled'}>Confirm</button>`}`}
 const pgH=(a,i,end)=>`<h2>${a[i][0]}</h2><div class="gl card th"><p class="tx">${a[i][1]}</p>${a[i][2]||''}</div><div class="dots">${a.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('')}</div>`+(i<a.length-1?`<button class="pb" data-a="pn">Next</button>`:end)+(i>0?`<button class="pb g" data-a="pp">Back</button>`:'');
 const bossH=()=>{const L=LS[R.i],hp=Math.max(0,Math.min(1,1-((S.pts[R.i]||0)+R.cn)/L.g+R.miss*.02));return `<div class="bs"><svg viewBox="0 0 100 100" class="zb ${R.fb?R.fb.ok?'hit':'heal':''}"><path d="M16 72C6 34 30 20 50 20s44 14 34 52C70 90 30 90 16 72z" fill="#CDBBF2"/><path d="M30 24q-5-12 5-14M70 24q5-12-5-14" stroke="#9C84D6" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="38" cy="52" r="4" fill="#3B2F2F"/><circle cx="62" cy="52" r="4" fill="#3B2F2F"/><path d="${R.fb&&R.fb.ok?'M40 72q10-7 20 0':'M40 68q10 8 20 0'}" stroke="#3B2F2F" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><div><strong>Забывашка</strong><div class="hp"><b style="width:${hp*100}%"></b></div></div></div>`};
 function lessonH(){if(R.ph=='t'){const L=LS[R.i];return pgH(L.h.map((p,k)=>[p[0],p[1],k||L.boss?'':`<div class="lt">${L.s.split('').join(' ')}</div>`]),R.pi,`<button class="pb" data-a="go">${ic('play',18)}Let’s Go</button><button class="pb g" data-a="skip">Skip</button>`)}
 if(R.ph=='q')return taskH();
 const L=R.S?0:LS[R.i],w=R.S||R.cn>=R.n*.7,cm=R.S?(R.miss>R.n/2?'A tough round, and that is okay. Letters stick with practice.':'Nice run! Your eye for letters is getting sharper.'):(R.o<L.g&&R.nw>=L.g?'Block complete! The next one is open. ':'')+say(w?'win':'lose');
-return `<div class="gl card rs">${fx(S.fox,w?'happy':'sad','fx')}<h2>${R.S?R.p+'%':'+'+R.cn}</h2><p class="tx">${R.S?`${R.cn} of ${R.n} correct`:`${Math.min(R.nw,L.g)} / ${L.g} points`}</p>${R.gain?`<p class="tx">+${R.gain} <span style="color:#E8527F;display:flex">${ic('lips',22)}</span></p>`:''}<div class="bub">${cm}</div></div>`+(R.rw||[]).map(id=>`<div class="gl card lc"><b>${LT[id][0]}</b><p class="tx">${LT[id][1]}</p></div>`).join('')+(R.S||R.nw>=L.g?`<button class="pb" data-a="back">Back</button>`:`<button class="pb" data-a="retry">Next Lesson</button><button class="pb g" data-a="back">Back</button>`)}
+return `<div class="gl card rs">${fx(S.fox,w?'happy':'sad','fx')}<h2>${R.S?R.p+'%':'+'+R.cn}</h2><p class="tx">${R.S?`${R.cn} of ${R.n} correct`:`${Math.min(R.nw,L.g)} / ${L.g} points`}</p>${R.gain?`<p class="tx">+${R.gain} <span style="color:${R.S?'#4C9BE8':'#E8527F'};display:flex">${ic(R.S?'paw':'lips',22)}</span></p>`:''}<div class="bub">${cm}</div></div>`+(R.rw||[]).map(id=>`<div class="gl card lc"><b>${LT[id][0]}</b><p class="tx">${LT[id][1]}</p></div>`).join('')+(R.S||R.nw>=L.g?`<button class="pb" data-a="back">Back</button>`:`<button class="pb" data-a="retry">Next Lesson</button><button class="pb g" data-a="back">Back</button>`)}
 function pathH(){if(TP!==null)return pgH(SEC,TP,`<button class="pb" data-a="pe">Got It</button>`);
 return `<h2>Section 1: Cyrillic</h2><div class="grp"><button class="rw" data-a="tp"><b class="nm">${ic('book',22)}</b><span><strong>Section Theory</strong><small style="letter-spacing:0">How the alphabet works</small></span><em>${ic('chev',18)}</em></button>`+LS.map((L,i)=>{const u=unl(i),p=Math.min(S.pts[i]||0,L.g),d=p>=L.g;return `<button class="rw ${u?'':'lk'}" ${u?`data-a="lesson" data-v="${i}"`:'disabled'}><b class="nm">${L.boss?ic('star',22):i+1}</b><span><strong>${L.t}</strong><small>${L.boss?'':L.s.split('').join(' ')}</small></span><em>${u?(d?ic('check',18):p+'/'+L.g):ic('lock',18)}</em><i class="pgb"><b style="width:${p/L.g*100}%"></b></i></button>`}).join('')+`</div>`}
 function arcadeH(){if(C)return cardsH();if(G){const [i,t,,d]=GD[G];return `<h2>${t}</h2><div class="gl card gt"><div class="bigic">${ic(i,38)}</div><p class="tx">${d}</p><p class="ask">Are You Sure You Want To Start?</p></div><button class="pb" data-a="${G=='sprint'?'sprint':'cards'}">${ic('play',18)}Start</button><button class="pb g" data-a="no">Not Now</button>`}
@@ -258,14 +268,15 @@ function cardsH(){const w=byL(C.q[C.i%C.q.length]);return `<div class="gl card f
 function learnH(){return `<h2>Knowledge</h2><div class="gl card"><h3 style="margin:0 0 8px">Lesson 1: The Russian Alphabet</h3><p class="tx">33 letters. Most keep one steady main sound; a few shift a little with stress and neighbours (we cover that later). <b>Trust the sound</b>, not the look. <i>Example: Н = [n], not h; the word нос (nose) starts with [n].</i></p><table><tr><th></th><th>Sound</th><th>Word</th></tr>${D.map(d=>`<tr><td><b>${d.l}</b></td><td>${br(d.s)}</td><td><i>${d.w}</i> · ${d.m}</td></tr>`).join('')}</table></div>${S.letters.length?`<h3 class="sh">Letters</h3><div class="grp lg">${S.letters.map(id=>`<p><b>${LT[id][0]}</b><br>${LT[id][1]}</p>`).join('')}</div>`:''}`}
 function logH(){return `<h2>Change Log</h2>`+LOG.map(p=>`<h3 class="sh" style="margin-top:6px">Patch ${p.v}</h3><div class="grp lg">${p.l.map(([k,t])=>`<p><b class="k${k}">${LB[k]}</b> ${t}</p>`).join('')}</div>`).join('')}
 function seg(k,o){const i=Math.max(0,o.findIndex(x=>x[0]==S[k]));return `<div class="seg" data-k="${k}" style="--n:${o.length};--i:${i}"><b class="pl"></b>${o.map(([v,l,n])=>`<button class="${S[k]==v?'on':''}" data-a="seg" data-v="${v}">${ic(n,18)}${l}</button>`).join('')}</div>`}
-function setH(){const ideas=[...DI.filter(i=>!S.del.includes(i)),...S.ideas];
-return `<h2>Settings</h2><h3 class="sh" style="margin-top:6px">Appearance</h3><div class="gl card sp"><b class="lb">Theme</b>${seg('theme',[['light','Light','sun'],['dark','Dark','moon']])}<b class="lb">Accent</b>${seg('ac',[['fox','Fox','flame'],['love','Love','heart']])}<b class="lb">Scrollbar</b>${seg('sb',[[1,'On','check'],[0,'Off','close']])}</div><h3 class="sh">Your Fox</h3><div class="gl card sp">${seg('fox',[['m','Mortie','heart'],['t','Morteaser','bolt']])}</div>
-<h3 class="sh">Ideas</h3><div class="grp">${ideas.map(i=>`<div class="ir"><span>${esc(i)}</span><button class="ib" data-a="del" data-v="${esc(i)}" aria-label="Delete">${ic('trash',18)}</button></div>`).join('')}<div class="ir"><input id="ni" maxlength="80" placeholder="New Idea"><button class="ib" data-a="idea" aria-label="Add">${ic('plus',18)}</button></div></div>
+function setH(){const ideas=S.ideas;
+return `<h2>Settings</h2><h3 class="sh" style="margin-top:6px">Appearance</h3><div class="gl card sp"><b class="lb">Theme</b>${seg('theme',[['light','Light','sun'],['dark','Dark','moon']])}<b class="lb">Accent</b>${seg('ac',[['fox','Fox','flame'],['love','Love','heart']])}<b class="lb">Scrollbar</b>${seg('sb',[[1,'On','check'],[0,'Off','close']])}<b class="lb">Sounds</b>${seg('snd',[[1,'On','check'],[0,'Off','close']])}</div><h3 class="sh">Your Fox</h3><div class="gl card sp">${seg('fox',[['m','Mortie','heart'],['t','Morteaser','bolt']])}</div>
+<h3 class="sh">Ideas</h3><div class="grp">${ideas.map((t,n)=>EI==n?`<div class="ir"><textarea id="ei" maxlength="400">${esc(t)}</textarea><button class="ib" data-a="es" data-v="${n}" aria-label="Save">${ic('check',18)}</button><button class="ib" data-a="ec" aria-label="Cancel">${ic('close',18)}</button></div>`:`<div class="ir" data-n="${n}"><button class="ib dg" data-g="${n}" aria-label="Move">${ic('grip',18)}</button><span>${esc(t)}</span><button class="ib" data-a="ed" data-v="${n}" aria-label="Edit">${ic('edit',18)}</button><button class="ib" data-a="del" data-v="${n}" aria-label="Delete">${ic('trash',18)}</button></div>`).join('')}<div class="ir"><textarea id="ni" maxlength="400" rows="1" placeholder="New Idea"></textarea><button class="ib" data-a="idea" aria-label="Add">${ic('plus',18)}</button></div></div>
 ${S.cr?crH():''}<h3 class="sh">Promo Code</h3><div class="grp"><div class="ir"><input id="pc" placeholder="Enter Code" autocomplete="off" maxlength="40"><button class="ib" data-a="promo" aria-label="Apply">${ic('check',18)}</button></div></div><h3 class="sh">Progress Backup</h3><div class="grp bk ${BK?'op':''}"><button class="rw" data-a="bk"><b class="nm">${ic('save',22)}</b><span><strong>Backup Code</strong></span><em class="cv">${ic('chevd',18)}${ic('chevu',18)}</em></button><div id="bkw" class="bkw ${BK?'open':''}"><div><div class="bki"><textarea id="bk" spellcheck="false">${esc(JSON.stringify(S))}</textarea><div class="row"><button class="pb g" data-a="sel">Select Code</button><button class="pb g" data-a="ld">Load Code</button></div></div></div></div></div>`}
 function welcomeH(){return W?`<h2>Your Fox</h2>${['m','t'].map(k=>`<button class="gl fox2" data-a="pick" data-v="${k}">${fx(k,'happy')}<b>${k=='m'?'Mortie':'Morteaser'}</b>${k=='m'?'Light, warm and playful. Cheers you on.':'Strict, teasing, a little tsundere. Still loves you.'}</button>`).join('')}`:`<div class="hello">${fx('m','happy')}<h2>Happy 14th, Mei!</h2><p>In Korea, people give socks on December 14. You said “socks”, and I heard “fox” 🦊. So a fox was born, and here is FoxLingy: a tiny Russian course made just for you.<br>— Mort</p><button class="pb" data-a="story">Let’s Go</button></div>`}
-const hdH=()=>`<div class="av">${fx(S.fox,'happy')}</div><i></i><span class="chip" style="--c:#F28C28">${ic('flame',18)}${S.streak}</span><span class="chip" style="--c:#E8527F">${ic('lips',20)}${S.kisses}</span>${R&&R.ph!='e'?`<button class="ib" data-a="back" aria-label="Close">${ic('close',18)}</button>`:''}`;
-function flip(k,f){if(!f||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const e=M.querySelector('[data-f="'+k+'"]');if(!e||!e.animate)return;const t=e.getBoundingClientRect();e.style.zIndex=9;e.animate([{transform:`translate(${f.left-t.left}px,${f.top-t.top}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.3,.8,.3,1)'}).onfinish=()=>e.style.zIndex=''}
-const crH=()=>`<h3 class="sh cr">Creator Mode</h3><div class="cr card sp"><input id="cn" type="number" inputmode="numeric" value="100"><div class="row"><button class="pb" data-a="cr" data-v="k">+ Kisses</button><button class="pb" data-a="cr" data-v="f">Fill Next Block</button></div><div class="row"><button class="pb" data-a="cr" data-v="r">Reset Blocks</button><button class="pb" data-a="cr" data-v="x">Exit</button></div></div>`;
+const hdH=()=>`<div class="av">${fx(S.fox,'happy')}</div><i></i><span class="chip" style="--c:#F28C28">${ic('flame',18)}${S.streak}</span><span class="chip" style="--c:#E8527F">${ic('lips',20)}${S.kisses}</span><span class="chip" style="--c:#4C9BE8">${ic('paw',20)}${S.paws||0}</span>${R&&R.ph!='e'?`<button class="ib" data-a="back" aria-label="Close">${ic('close',18)}</button>`:''}`;
+const snap=()=>{const m={};M.querySelectorAll('[data-f]').forEach(e=>m[e.dataset.f]=e.getBoundingClientRect());return m};
+function flip(p){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;M.querySelectorAll('[data-f]').forEach(e=>{const f=p[e.dataset.f];if(!f||!e.animate)return;const t=e.getBoundingClientRect(),dx=f.left-t.left,dy=f.top-t.top;if(Math.abs(dx)+Math.abs(dy)<1)return;e.style.zIndex=9;e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,.8,.3,1)'}).onfinish=()=>e.style.zIndex=''})}
+const crH=()=>`<h3 class="sh cr">Creator Mode</h3><div class="cr card sp"><input id="cn" type="number" inputmode="numeric" value="100"><div class="row"><button class="pb" data-a="cr" data-v="kp">+ Kisses</button><button class="pb" data-a="cr" data-v="km">- Kisses</button></div><div class="row"><button class="pb" data-a="cr" data-v="pp">+ Paws</button><button class="pb" data-a="cr" data-v="pm">- Paws</button></div><div class="row"><button class="pb" data-a="cr" data-v="fp">+ Fire</button><button class="pb" data-a="cr" data-v="fm">- Fire</button></div><div class="row"><button class="pb" data-a="cr" data-v="f">Fill Next Block</button><button class="pb" data-a="cr" data-v="r">Reset Blocks</button></div><button class="pb" data-a="cr" data-v="x">Exit</button></div>`;
 function render(fd){theme();M.classList.remove('fd');const w=!S.fox;A.classList.toggle('wl',w);A.classList.toggle('rn',!!R);
 if(w)M.innerHTML=welcomeH();else{H.innerHTML=hdH();M.innerHTML=R?lessonH():V=='path'?pathH():V=='arcade'?arcadeH():V=='learn'?learnH():V=='log'?logH():setH();
 N.style.setProperty('--i',TABS.findIndex(t=>t[0]==V));N.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',TABS[i][0]==V))}
@@ -274,7 +285,9 @@ A.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.datase
 if(a=='seg'){const g=b.closest('.seg'),k=g.dataset.k;S[k]=isNaN(v)?v:+v;g.style.setProperty('--i',[...g.querySelectorAll('button')].indexOf(b));g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));if(k=='theme')theme();else if(k=='ac'){theme();H.innerHTML=hdH()}else{H.innerHTML=hdH();sbu()}save();return}
 if(a=='bk'){BK=!BK;b.closest('.bk').classList.toggle('op',BK);$('#bkw').classList.toggle('open',BK);return}
 if(a=='promo'){const c=$('#pc').value.toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();if(c=='роберт муха 303'){S.cr=!S.cr;save();return render()}$('#pc').value='';return}
-if(a=='cr'){if(v=='k')S.kisses+=Math.max(0,Math.floor(+$('#cn').value)||0);else if(v=='f'){const i=LS.findIndex((L,j)=>(S.pts[j]||0)<L.g);if(i>-1)S.pts[i]=LS[i].g}else if(v=='r'){S.pts={};S.rw={};S.letters=[]}else S.cr=0;save();return render()}
+if(a=='cr'){const n=Math.max(0,Math.floor(+$('#cn').value)||0),ch=(k,d)=>S[k]=Math.max(0,(S[k]||0)+d);
+if(v=='kp')ch('kisses',n);else if(v=='km')ch('kisses',-n);else if(v=='pp')ch('paws',n);else if(v=='pm')ch('paws',-n);else if(v=='fp')ch('streak',n);else if(v=='fm')ch('streak',-n);
+else if(v=='f'){const i=LS.findIndex((L,j)=>(S.pts[j]||0)<L.g);if(i>-1)S.pts[i]=LS[i].g}else if(v=='r'){S.pts={};S.rw={};S.letters=[]}else S.cr=0;save();return render()}
 if(a=='story'){W=1;return render(1)}
 if(a=='pick'){S.fox=v;save();return render(1)}
 if(a=='tab'){if(V==v&&!R&&!C&&!G&&TP===null)return;V=v;C=null;G=null;TP=null;return render(1)}
@@ -283,11 +296,12 @@ if(a=='tp'){TP=0;return render(1)}
 if(a=='pe'){TP=null;return render(1)}
 if(a=='pn'){R?R.pi++:TP++;return render(1)}
 if(a=='pp'){R?R.pi--:TP--;return render(1)}
-if(a=='bt'||a=='bf'||a=='bu'){const x=R.T[R.k];if(R.fb)return;let i=+v,key,from=b.getBoundingClientRect();
-if(a=='bu'){i=x.c[x.c.length-1];if(i===undefined)return;from=(M.querySelector('[data-f="f'+i+'"]')||b).getBoundingClientRect()}
-if(a=='bt'){x.c.push(i);key='f'+i}else{x.c.splice(x.c.indexOf(i),1);key='t'+i}
-R.msg='';render();return flip(key,from)}
-if(a=='conf'){const x=R.T[R.k];if(R.fb)return;if(x.t=='build'){if(x.c.length!=x.w.length)return;const k='b'+x.w;if(x.c.map(i=>x.tl[i]).join('')==x.w){R.fb={ok:1,tx:say('ok')};if(!R.bad[k])R.cn++}else{if(!R.bad[k]){R.bad[k]=1;R.miss++}R.msg=say('no');x.c=[]}return render()}
+if(a=='bu'){const x=R.T[R.k];if(R.fb||!x.c.length)return;const p=snap(),i=x.c.pop();p['t'+i]=p['f'+i];R.msg='';render();return flip(p)}
+if(a=='pu'){const x=R.T[R.k];if(R.fb)return;for(let i=x.lk.length-1;i>=0;i--)if(!x.ok.includes(x.lk[i][0])){x.lk.splice(i,1);break}R.msg='';return render()}
+if(a=='conf'){const x=R.T[R.k];if(R.fb)return;
+if(x.t=='build'){if(!x.c.length)return;const k='b'+x.w;if(x.c.map(i=>x.tl[i]).join('')==x.w){R.fb={ok:1,tx:say('ok')};if(!R.bad[k])R.cn++}else{if(!R.bad[k]){R.bad[k]=1;R.miss++}R.msg=say('no');x.c=[]}return render()}
+if(x.t=='pairs'){if(x.lk.length<4)return;const bad=x.lk.filter(p=>byL(p[0]).s!=p[1]);x.lk=x.lk.filter(p=>!bad.includes(p));x.lk.forEach(p=>{if(!x.ok.includes(p[0]))x.ok.push(p[0])});
+if(!bad.length){R.fb={ok:1,tx:say('ok')};if(!R.bad.p)R.cn++}else{if(!R.bad.p){R.bad.p=1;R.miss++}R.msg=say('no')}return render()}
 if(x.sel)return ans(x.sel)}
 if(a=='go'){R.ph='q';return render(1)}
 if(a=='skip'){R=null;return render(1)}
@@ -305,7 +319,10 @@ if(a=='speak')return speak(v);
 if(a=='flip')C.f=!C.f;
 else if(a=='got'){S.cards[C.q[C.i%C.q.length]]=1;C.i++;C.f=0;save()}
 else if(a=='idea'){const i=$('#ni').value.trim();if(i){S.ideas.push(i);save()}}
-else if(a=='del'){const k=S.ideas.indexOf(v);k>-1?S.ideas.splice(k,1):S.del.push(v);save()}
+else if(a=='del'){S.ideas.splice(+v,1);EI=-1;save()}
+else if(a=='ed')EI=+v;
+else if(a=='es'){const t=$('#ei').value.trim();if(t)S.ideas[+v]=t;EI=-1;save()}
+else if(a=='ec')EI=-1;
 else if(a=='sel'){const x=$('#bk');x.focus();x.select();try{document.execCommand('copy')}catch(e){}return}
 else if(a=='ld'){try{const j=JSON.parse($('#bk').value);if(j&&typeof j=='object'){Object.assign(S,j);save()}}catch(e){}}
 render()};
@@ -316,6 +333,19 @@ addEventListener('resize',sbu);
 TH.onpointerdown=e=>{e.preventDefault();TH.setPointerCapture(e.pointerId);const y0=e.clientY,s0=M.scrollTop;TH.onpointermove=m=>{const t=SB.clientHeight-TH.offsetHeight;M.scrollTop=s0+(m.clientY-y0)*(M.scrollHeight-M.clientHeight)/t};TH.onpointerup=()=>{TH.onpointermove=null}};
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let DG=null,GR=null;
+M.addEventListener('pointerdown',e=>{const g=e.target.closest('.dg');if(g){const r=g.closest('.ir');GR={r,y:e.clientY,i:+g.dataset.g};r.style.zIndex=9;r.style.transition='none';try{g.setPointerCapture(e.pointerId)}catch(x){};return}
+const b=e.target.closest('.bl[data-f]');if(!b||!R||R.fb||b.disabled)return;DG={b,x:e.clientX,y:e.clientY,mv:0,i:+b.dataset.i,fld:b.dataset.f[0]=='f',r:b.getBoundingClientRect()};try{b.setPointerCapture(e.pointerId)}catch(x){}});
+M.addEventListener('pointermove',e=>{if(GR){GR.r.style.transform=`translateY(${e.clientY-GR.y}px)`;return}
+if(!DG)return;const dx=e.clientX-DG.x,dy=e.clientY-DG.y;if(!DG.mv&&Math.hypot(dx,dy)<8)return;DG.mv=1;DG.b.style.transition='none';DG.b.style.zIndex=20;DG.b.style.transform=`translate(${dx}px,${dy}px) scale(1.1)`});
+M.addEventListener('pointerup',e=>{if(GR){const g=GR;GR=null;const pos=[...M.querySelectorAll('.ir[data-n]')].filter(r=>r!=g.r&&(b=>b.top+b.height/2<e.clientY)(r.getBoundingClientRect())).length;if(pos!=g.i){const [t]=S.ideas.splice(g.i,1);S.ideas.splice(pos,0,t);save()}return render()}
+if(!DG)return;const d=DG;DG=null;const x=R&&R.T[R.k];if(!x||x.t!='build'||R.fb)return;const p=snap(),dr=d.b.getBoundingClientRect();
+if(!d.mv){if(d.fld)x.c.splice(x.c.indexOf(d.i),1);else x.c.push(d.i)}
+else{const w=M.querySelector('.bw').getBoundingClientRect();
+if(e.clientY>w.top-36&&e.clientY<w.bottom+36){const pos=[...M.querySelectorAll('.bw .bl')].filter(el=>+el.dataset.i!=d.i&&(r=>r.left+r.width/2<e.clientX)(el.getBoundingClientRect())).length;if(d.fld)x.c.splice(x.c.indexOf(d.i),1);x.c.splice(pos,0,d.i)}
+else if(d.fld)x.c.splice(x.c.indexOf(d.i),1)}
+if(x.c.includes(d.i)){p['f'+d.i]=dr;if(!d.fld)p['t'+d.i]=d.r}else p['t'+d.i]=dr;R.msg='';render();flip(p)});
+M.addEventListener('pointercancel',()=>{DG=null;GR=null;render()});
 </script>
 </body>
 </html>
